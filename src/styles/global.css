@@ -1,0 +1,507 @@
+:root {
+	color-scheme: light;
+	font-family: 'IBM Plex Sans', 'Source Sans 3', 'Helvetica Neue', sans-serif;
+	--bg: #f4f0ea;
+	--bg-accent: #efe7dd;
+	--panel: #ffffff;
+	--border: #d9d0c6;
+	--text: #1f1f1f;
+	--muted: #6f655a;
+	--accent: #9c6b3f;
+	--accent-strong: #7f5330;
+	--shadow: 0 18px 40px rgba(20, 16, 12, 0.08);
+	--handwriting-font: 'Caveat', 'Patrick Hand', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+	--code-font: 'IBM Plex Mono', 'Source Code Pro', 'Fira Mono', monospace;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: radial-gradient(circle at top, var(--bg-accent), var(--bg));
+	color: var(--text);
+	min-height: 100vh;
+}
+
+#root {
+	min-height: 100vh;
+}
+
+button {
+	font: inherit;
+}
+
+.app {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+.app-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 24px 32px;
+	border-bottom: 1px solid var(--border);
+	background: rgba(255, 255, 255, 0.7);
+	backdrop-filter: blur(8px);
+}
+
+.app-title {
+	font-size: 1.4rem;
+	font-weight: 600;
+}
+
+.app-subtitle {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.app-status {
+	font-size: 0.85rem;
+	color: var(--accent-strong);
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	padding: 6px 14px;
+	background: #fff7ef;
+}
+
+.app-main {
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(280px, 360px) 1fr;
+	gap: 24px;
+	padding: 28px 32px 40px;
+}
+
+.panel {
+	background: var(--panel);
+	border: 1px solid var(--border);
+	border-radius: 16px;
+	padding: 24px;
+	box-shadow: var(--shadow);
+}
+
+.panel-left h2 {
+	margin: 0 0 16px;
+	font-size: 1.1rem;
+}
+
+.uploader {
+	border: 1px dashed var(--border);
+	border-radius: 14px;
+	padding: 24px;
+	transition:
+		border-color 0.2s ease,
+		background 0.2s ease;
+	background: #faf7f2;
+	cursor: pointer;
+	position: relative;
+}
+
+.uploader.is-dragging {
+	border-color: var(--accent);
+	background: #fff2e3;
+}
+
+.uploader-input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.uploader-inner {
+	display: grid;
+	gap: 10px;
+	text-align: center;
+}
+
+.uploader-title {
+	font-weight: 600;
+}
+
+.uploader-subtitle {
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+.uploader-button {
+	border: none;
+	background: var(--accent);
+	color: #fff;
+	padding: 10px 16px;
+	border-radius: 999px;
+	font-weight: 600;
+}
+
+.uploader-button:hover {
+	background: var(--accent-strong);
+}
+
+.file-meta {
+	display: grid;
+	gap: 8px;
+	margin-top: 18px;
+	font-size: 0.9rem;
+}
+
+.file-meta .label {
+	display: inline-block;
+	min-width: 60px;
+	color: var(--muted);
+}
+
+.progress {
+	margin-top: 18px;
+	display: grid;
+	gap: 8px;
+}
+
+.progress-track {
+	height: 8px;
+	background: #efe5da;
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	background: linear-gradient(90deg, var(--accent), #d59a5a);
+	transition: width 0.2s ease;
+}
+
+.progress-meta {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+
+.error {
+	margin-top: 16px;
+	padding: 12px 14px;
+	border-radius: 12px;
+	border: 1px solid #f1c0b0;
+	background: #fff4f1;
+	color: #8b3d2f;
+	font-size: 0.9rem;
+}
+
+.viewer {
+	min-height: 520px;
+	border-radius: 14px;
+	border: 1px dashed var(--border);
+	background: #faf7f2;
+	padding: 20px;
+	font-family: var(--handwriting-font);
+}
+
+/* 虚拟滚动容器需要固定高度 */
+.viewer.virtual-scroll {
+	height: calc(100vh - 200px);
+	overflow: hidden;
+}
+
+.viewer.virtual-scroll > div {
+	height: 100%;
+}
+
+.viewer-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+
+.viewer-page {
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	padding: 18px;
+	background: #fff;
+	min-height: 220px;
+	box-shadow: 0 10px 24px rgba(30, 20, 10, 0.08);
+	content-visibility: auto;
+	contain-intrinsic-size: 1px 500px;
+}
+
+.pdf-page {
+	padding: 16px;
+}
+
+.pdf-sheet {
+	position: relative;
+	margin-top: 12px;
+	border-radius: 10px;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid var(--border);
+}
+
+.pdf-canvas {
+	display: block;
+}
+
+/* PDF 懒加载占位符 */
+.pdf-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(90deg, #f5f0ea 25%, #ebe5dd 50%, #f5f0ea 75%);
+	background-size: 200% 100%;
+	animation: shimmer 1.5s infinite;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+
+@keyframes shimmer {
+	0% {
+		background-position: 200% 0;
+	}
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+.pdf-text-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	font-family: var(--handwriting-font);
+	color: var(--text);
+	line-height: 1;
+	font-synthesis: weight style;
+	text-size-adjust: none;
+	transform-origin: 0 0;
+	overflow: hidden;
+}
+
+.pdf-text-layer :is(span, br) {
+	position: absolute;
+	white-space: pre;
+	transform-origin: 0 0;
+}
+
+.pdf-text-bold {
+	text-shadow:
+		0.6px 0 0 currentColor,
+		-0.6px 0 0 currentColor,
+		0 0.4px 0 currentColor;
+}
+
+.pdf-text-italic {
+	font-synthesis: weight style;
+}
+
+.viewer-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: #fff9f2;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+
+.viewer-controls-meta {
+	font-weight: 600;
+}
+
+.viewer-button {
+	border: 1px solid var(--border);
+	background: #fff;
+	border-radius: 999px;
+	padding: 6px 14px;
+	font-weight: 600;
+	color: var(--accent-strong);
+}
+
+.viewer-button:hover {
+	border-color: var(--accent);
+}
+
+.viewer-page + .viewer-page {
+	margin-top: 18px;
+}
+
+.viewer-page-label {
+	font-size: 0.85rem;
+	color: var(--muted);
+	font-family: 'IBM Plex Sans', 'Source Sans 3', 'Helvetica Neue', sans-serif;
+}
+
+.viewer-html {
+	display: grid;
+	gap: 12px;
+}
+
+.viewer-page-content {
+	display: grid;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.viewer-heading {
+	margin: 0;
+	line-height: 1.25;
+}
+
+.viewer-paragraph {
+	margin: 0;
+	line-height: 1.7;
+}
+
+.viewer-code {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: 10px;
+	border: 1px solid #eadfd3;
+	background: #f8f1e8;
+	font-family: var(--code-font);
+	white-space: pre-wrap;
+}
+
+.markdown {
+	font-family: var(--handwriting-font);
+	line-height: 1.7;
+}
+
+.docx {
+	font-family: var(--handwriting-font);
+	line-height: 1.7;
+}
+
+.docx * {
+	font-family: inherit;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+	margin: 0 0 8px;
+	line-height: 1.2;
+}
+
+.docx h1,
+.docx h2,
+.docx h3,
+.docx h4,
+.docx h5,
+.docx h6 {
+	margin: 0 0 8px;
+	line-height: 1.2;
+}
+
+.markdown p {
+	margin: 0 0 12px;
+}
+
+.docx p {
+	margin: 0 0 12px;
+}
+
+.markdown ul,
+.markdown ol {
+	margin: 0 0 12px 20px;
+	padding: 0;
+}
+
+.docx ul,
+.docx ol {
+	margin: 0 0 12px 20px;
+	padding: 0;
+}
+
+.markdown pre,
+.markdown code {
+	font-family: var(--code-font);
+}
+
+.markdown pre {
+	margin: 0 0 12px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	border: 1px solid #eadfd3;
+	background: #f8f1e8;
+	white-space: pre-wrap;
+}
+
+.docx pre,
+.docx code {
+	font-family: var(--code-font);
+}
+
+.docx pre {
+	margin: 0 0 12px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	border: 1px solid #eadfd3;
+	background: #f8f1e8;
+	white-space: pre-wrap;
+}
+
+.docx table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 0 0 12px;
+}
+
+.docx th,
+.docx td {
+	border: 1px solid #e5dacd;
+	padding: 6px 8px;
+	vertical-align: top;
+}
+
+.docx img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+	margin: 8px 0;
+}
+
+.docx-page-break {
+	display: none;
+}
+
+.text-run.size-xs {
+	font-size: 0.8rem;
+}
+
+.text-run.size-sm {
+	font-size: 0.95rem;
+}
+
+.text-run.size-md {
+	font-size: 1rem;
+}
+
+.text-run.size-lg {
+	font-size: 1.2rem;
+}
+
+.text-run.size-xl {
+	font-size: 1.5rem;
+}
+
+@media (max-width: 900px) {
+	.app-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.app-main {
+		grid-template-columns: 1fr;
+	}
+}
