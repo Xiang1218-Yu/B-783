@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import DocumentRenderer from './components/DocumentRenderer'
 import FileUploader from './components/FileUploader'
+import HandwritingControls from './components/HandwritingControls'
 import { type ParseProgress, type ParseStage, type ParsedDocument, parseDocument } from './modules/parser'
 
 type FileMeta = {
@@ -14,6 +15,10 @@ const App = () => {
 	const [document, setDocument] = useState<ParsedDocument | null>(null)
 	const [progress, setProgress] = useState<ParseProgress | null>(null)
 	const [error, setError] = useState<string | null>(null)
+	// 笔迹粗细状态（1-5）
+	const [strokeWidth, setStrokeWidth] = useState(2)
+	// 纸张主题状态
+	const [paperTheme, setPaperTheme] = useState('white')
 
 	const fileMeta = useMemo<FileMeta | null>(() => {
 		if (!selectedFile) {
@@ -90,7 +95,13 @@ const App = () => {
 				</section>
 
 				<section className='panel panel-right'>
-					<DocumentRenderer document={document} />
+					<HandwritingControls
+						strokeWidth={strokeWidth}
+						onStrokeWidthChange={setStrokeWidth}
+						paperTheme={paperTheme}
+						onPaperThemeChange={setPaperTheme}
+					/>
+					<DocumentRenderer document={document} strokeWidth={strokeWidth} paperTheme={paperTheme} />
 				</section>
 			</main>
 		</div>

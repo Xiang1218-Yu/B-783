@@ -6,19 +6,32 @@ import type { PDFDocumentProxy, PDFPageProxy, TextContent, TextItem } from 'pdfj
 
 type DocumentRendererProps = {
 	document: ParsedDocument | null
+	// 笔迹粗细值（1-5）
+	strokeWidth: number
+	// 纸张主题标识
+	paperTheme: string
 }
 
 // 虚拟滚动配置
 const VIRTUAL_SCROLL_THRESHOLD = 5 // 超过5页时启用虚拟滚动
 const OVERSCAN = 2 // 预渲染上下各2个页面
 
-const DocumentRenderer = ({ document }: DocumentRendererProps) => {
+const DocumentRenderer = ({ document, strokeWidth, paperTheme }: DocumentRendererProps) => {
+	// 计算笔迹粗细对应的 text-shadow 值
+	const getStrokeShadow = (width: number) => {
+		// 将 1-5 的值映射到 text-shadow 的偏移量
+		const offset = (width - 1) * 0.3
+		return `${offset}px 0 0 currentColor, -${offset}px 0 0 currentColor, 0 ${offset * 0.6}px 0 currentColor`
+	}
+
+	const strokeStyle = strokeWidth > 1 ? { textShadow: getStrokeShadow(strokeWidth) } : {}
+
 	if (!document) {
-		return <div className='viewer viewer-empty'>尚未加载文档。</div>
+		return <div className={`viewer viewer-empty paper-${paperTheme}`}>尚未加载文档。</div>
 	}
 
 	if (document.pages.length === 0) {
-		return <div className='viewer viewer-empty'>暂无解析内容。</div>
+		return <div className={`viewer viewer-empty paper-${paperTheme}`}>暂无解析内容。</div>
 	}
 
 	const useVirtualScroll = document.pages.length > VIRTUAL_SCROLL_THRESHOLD
@@ -31,7 +44,7 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 		// PDF 使用虚拟滚动
 		if (useVirtualScroll) {
 			return (
-				<div className='viewer pdf-viewer virtual-scroll'>
+				<div className={`viewer pdf-viewer virtual-scroll paper-${paperTheme}`} style={strokeStyle}>
 					<Virtuoso
 						totalCount={document.pages.length}
 						overscan={OVERSCAN}
@@ -45,6 +58,8 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 									pageNumber={page.pageNumber ?? index + 1}
 									pdfDoc={document.pdf!.doc}
 									scale={document.pdf!.scale}
+									paperTheme={paperTheme}
+									strokeStyle={strokeStyle}
 								/>
 							)
 						}}
@@ -54,7 +69,7 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 		}
 
 		return (
-			<div className='viewer pdf-viewer'>
+			<div className={`viewer pdf-viewer paper-${paperTheme}`} style={strokeStyle}>
 				{document.pages.map((page, index) => (
 					<LazyPdfPage
 						key={page.id}
@@ -63,6 +78,8 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 						pageNumber={page.pageNumber ?? index + 1}
 						pdfDoc={document.pdf!.doc}
 						scale={document.pdf!.scale}
+						paperTheme={paperTheme}
+						strokeStyle={strokeStyle}
 					/>
 				))}
 			</div>
@@ -72,7 +89,7 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 	// 非 PDF 文档使用虚拟滚动
 	if (useVirtualScroll) {
 		return (
-			<div className='viewer virtual-scroll'>
+			<div className={`viewer virtual-scroll paper-${paperTheme}`} style={strokeStyle}>
 				<Virtuoso
 					totalCount={document.pages.length}
 					overscan={OVERSCAN}
@@ -84,6 +101,7 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 								page={page}
 								pageIndex={page.pageNumber ?? index + 1}
 								kind={document.kind}
+								paperTheme={paperTheme}
 							/>
 						)
 					}}
@@ -93,9 +111,15 @@ const DocumentRenderer = ({ document }: DocumentRendererProps) => {
 	}
 
 	return (
-		<div className='viewer'>
+		<div className={`viewer paper-${paperTheme}`} style={strokeStyle}>
 			{document.pages.map((page, index) => (
-				<MemoizedPageContent key={page.id} page={page} pageIndex={page.pageNumber ?? index + 1} kind={document.kind} />
+				<MemoizedPageContent
+					key={page.id}
+					page={page}
+					pageIndex={page.pageNumber ?? index + 1}
+					kind={document.kind}
+					paperTheme={paperTheme}
+				/>
 			))}
 		</div>
 	)
@@ -106,11 +130,13 @@ type PageContentProps = {
 	page: Page
 	pageIndex: number
 	kind: DocumentKind
+	// 纸张主题
+	paperTheme: string
 }
 
-const PageContent = ({ page, pageIndex, kind }: PageContentProps) => {
+const PageContent = ({ page, pageIndex, kind, paperTheme }: PageContentProps) => {
 	return (
-		<div className='viewer-page'>
+		<div className={`viewer-page page-paper-${paperTheme}`}>
 			<div className='viewer-page-label'>第 {pageIndex} 页</div>
 			<div className='viewer-page-content'>{page.blocks.map((block) => renderBlock(block, kind))}</div>
 		</div>
@@ -118,7 +144,7 @@ const PageContent = ({ page, pageIndex, kind }: PageContentProps) => {
 }
 
 const MemoizedPageContent = memo(PageContent, (prev, next) => {
-	return prev.page.id === next.page.id && prev.kind === next.kind
+	return prev.page.id === next.page.id && prev.kind === next.kind && prev.paperTheme === next.paperTheme
 })
 
 // PDF 页面组件类型
@@ -128,11 +154,15 @@ type PdfPageProps = {
 	pageNumber: number
 	pdfDoc: PDFDocumentProxy
 	scale: number
+	// 纸张主题
+	paperTheme: string
+	// 笔迹样式
+	strokeStyle: React.CSSProperties
 }
 
 // 懒加载 PDF 页面组件
 const LazyPdfPage = memo(
-	({ page, pageIndex, pageNumber, pdfDoc, scale }: PdfPageProps) => {
+	({ page, pageIndex, pageNumber, pdfDoc, scale, paperTheme, strokeStyle }: PdfPageProps) => {
 		const containerRef = useRef<HTMLDivElement>(null)
 		const canvasRef = useRef<HTMLCanvasElement>(null)
 		const textLayerRef = useRef<HTMLDivElement>(null)
@@ -204,7 +234,7 @@ const LazyPdfPage = memo(
 				const renderParams = {
 					canvasContext: context,
 					viewport,
-					background: '#ffffff',
+					background: 'transparent',
 				} as Parameters<typeof pdfPage.render>[0]
 
 				try {
@@ -288,13 +318,13 @@ const LazyPdfPage = memo(
 		const height = page.height ?? 0
 
 		return (
-			<div className='viewer-page pdf-page' ref={containerRef}>
+			<div className={`viewer-page pdf-page page-paper-${paperTheme}`} ref={containerRef}>
 				<div className='viewer-page-label'>第 {pageIndex} 页</div>
-				<div className='pdf-sheet' style={{ width, height }}>
+				<div className={`pdf-sheet sheet-paper-${paperTheme}`} style={{ width, height }}>
 					{isVisible ? (
 						<>
 							<canvas ref={canvasRef} className='pdf-canvas' />
-							<div className='pdf-text-layer' ref={textLayerRef} />
+							<div className='pdf-text-layer' ref={textLayerRef} style={strokeStyle} />
 						</>
 					) : (
 						<div className='pdf-placeholder' style={{ width, height }}>
@@ -306,7 +336,7 @@ const LazyPdfPage = memo(
 		)
 	},
 	(prev, next) => {
-		return prev.pageNumber === next.pageNumber && prev.scale === next.scale
+		return prev.pageNumber === next.pageNumber && prev.scale === next.scale && prev.paperTheme === next.paperTheme
 	},
 )
 

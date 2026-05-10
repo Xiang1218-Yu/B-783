@@ -505,3 +505,243 @@ button {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* =============================================
+   纸张主题样式（放在末尾以确保优先级）
+   ============================================= */
+
+/* 外层容器背景 */
+.paper-white {
+	background: #faf7f2 !important;
+}
+
+.paper-yellow {
+	background: #f5f0dc !important;
+}
+
+.paper-parchment {
+	background: linear-gradient(135deg, #f5e6c8 0%, #e8d5a8 50%, #f0deb4 100%) !important;
+}
+
+.paper-kraft {
+	background: linear-gradient(135deg, #c9a66b 0%, #b8956a 100%) !important;
+}
+
+.paper-lined {
+	background: #fef9e7 !important;
+}
+
+/* 页面纸张主题 */
+.page-paper-white {
+	background: #fff !important;
+}
+
+.page-paper-yellow {
+	background: #fdf6e3 !important;
+}
+
+.page-paper-parchment {
+	background:
+		radial-gradient(ellipse at 20% 30%, rgba(139, 115, 85, 0.1) 0%, transparent 50%),
+		radial-gradient(ellipse at 80% 70%, rgba(139, 115, 85, 0.15) 0%, transparent 50%),
+		linear-gradient(135deg, #f5e6c8 0%, #ebe0c4 100%) !important;
+}
+
+.page-paper-kraft {
+	background: linear-gradient(135deg, #d4b896 0%, #c9a67e 100%) !important;
+	color: #3d2b1f !important;
+}
+
+.page-paper-lined {
+	background-color: #fef9e7 !important;
+	background-image:
+		linear-gradient(#e8d5a8 1px, transparent 1px),
+		linear-gradient(90deg, transparent 60px, #f5b7b1 60px, #f5b7b1 62px, transparent 62px) !important;
+	background-size: 100% 32px, 100% 100% !important;
+	background-position: 0 0, 0 0 !important;
+}
+
+/* PDF 画布容器背景 */
+.sheet-paper-white {
+	background: #fff !important;
+}
+
+.sheet-paper-yellow {
+	background: #fdf6e3 !important;
+}
+
+.sheet-paper-parchment {
+	background:
+		radial-gradient(ellipse at 20% 30%, rgba(139, 115, 85, 0.1) 0%, transparent 50%),
+		radial-gradient(ellipse at 80% 70%, rgba(139, 115, 85, 0.15) 0%, transparent 50%),
+		linear-gradient(135deg, #f5e6c8 0%, #ebe0c4 100%) !important;
+}
+
+.sheet-paper-kraft {
+	background: linear-gradient(135deg, #d4b896 0%, #c9a67e 100%) !important;
+}
+
+.sheet-paper-lined {
+	background-color: #fef9e7 !important;
+	background-image: linear-gradient(#e8d5a8 1px, transparent 1px) !important;
+	background-size: 100% 32px !important;
+}
+
+/* =============================================
+   手写体控制面板样式
+   ============================================= */
+
+.handwriting-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-bottom: 16px;
+	padding: 16px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: #fff9f2;
+}
+
+.controls-section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.controls-title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--accent-strong);
+	font-family: 'IBM Plex Sans', 'Source Sans 3', 'Helvetica Neue', sans-serif;
+}
+
+.control-item {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.control-label {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 0.85rem;
+	color: var(--muted);
+	font-family: 'IBM Plex Sans', 'Source Sans 3', 'Helvetica Neue', sans-serif;
+}
+
+.control-value {
+	font-weight: 600;
+	color: var(--accent-strong);
+}
+
+.stroke-slider {
+	width: 100%;
+	height: 6px;
+	appearance: none;
+	background: linear-gradient(90deg, #d4c4b0, var(--accent));
+	border-radius: 999px;
+	outline: none;
+	cursor: pointer;
+}
+
+.stroke-slider::-webkit-slider-thumb {
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	background: var(--accent-strong);
+	border-radius: 50%;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.stroke-slider::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	background: var(--accent-strong);
+	border-radius: 50%;
+	cursor: pointer;
+	border: none;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.slider-marks {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.75rem;
+	color: var(--muted);
+	font-family: 'IBM Plex Sans', 'Source Sans 3', 'Helvetica Neue', sans-serif;
+}
+
+.theme-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.theme-option {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 8px 10px;
+	border: 2px solid transparent;
+	border-radius: 10px;
+	background: #fff;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	font-family: 'IBM Plex Sans', 'Source Sans 3', 'Helvetica Neue', sans-serif;
+}
+
+.theme-option:hover {
+	border-color: var(--accent);
+	transform: translateY(-2px);
+}
+
+.theme-option.active {
+	border-color: var(--accent-strong);
+	background: #fff2e3;
+}
+
+.theme-preview {
+	width: 36px;
+	height: 36px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+}
+
+.theme-option.paper-theme-white .theme-preview {
+	background: #fff;
+}
+
+.theme-option.paper-theme-yellow .theme-preview {
+	background: #fdf6e3;
+}
+
+.theme-option.paper-theme-parchment .theme-preview {
+	background:
+		radial-gradient(ellipse at 20% 30%, rgba(139, 115, 85, 0.2) 0%, transparent 50%),
+		linear-gradient(135deg, #f5e6c8 0%, #ebe0c4 100%);
+}
+
+.theme-option.paper-theme-kraft .theme-preview {
+	background: linear-gradient(135deg, #d4b896 0%, #c9a67e 100%);
+}
+
+.theme-option.paper-theme-lined .theme-preview {
+	background-color: #fef9e7;
+	background-image: linear-gradient(#e8d5a8 1px, transparent 1px);
+	background-size: 100% 8px;
+}
+
+.theme-name {
+	font-size: 0.75rem;
+	color: var(--text);
+	font-weight: 500;
+}
+
+/* 确保 PDF canvas 透明以显示纸张背景 */
+.pdf-canvas {
+	background: transparent !important;
+}
