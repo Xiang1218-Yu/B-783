@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import DocumentRenderer from './components/DocumentRenderer'
 import FileUploader from './components/FileUploader'
+import PaperSettings from './components/PaperSettings'
+import { type PenSettings } from './components/PaperSettings'
 import { type ParseProgress, type ParseStage, type ParsedDocument, parseDocument } from './modules/parser'
 
 type FileMeta = {
@@ -14,6 +16,10 @@ const App = () => {
 	const [document, setDocument] = useState<ParsedDocument | null>(null)
 	const [progress, setProgress] = useState<ParseProgress | null>(null)
 	const [error, setError] = useState<string | null>(null)
+	const [penSettings, setPenSettings] = useState<PenSettings>({
+		strokeWidth: 2,
+		paperTheme: 'cream',
+	})
 
 	const fileMeta = useMemo<FileMeta | null>(() => {
 		if (!selectedFile) {
@@ -87,10 +93,12 @@ const App = () => {
 					)}
 
 					{error && <div className='error'>{error}</div>}
+
+					<PaperSettings value={penSettings} onChange={setPenSettings} />
 				</section>
 
 				<section className='panel panel-right'>
-					<DocumentRenderer document={document} />
+					<DocumentRenderer document={document} penSettings={penSettings} />
 				</section>
 			</main>
 		</div>
