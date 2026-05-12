@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from 'react'
 import DocumentRenderer from './components/DocumentRenderer'
 import FileUploader from './components/FileUploader'
+import HandwritingSettings, {
+  type HandwritingConfig,
+  defaultHandwritingConfig,
+} from './components/HandwritingSettings'
 import { type ParseProgress, type ParseStage, type ParsedDocument, parseDocument } from './modules/parser'
 
 type FileMeta = {
@@ -14,6 +18,8 @@ const App = () => {
 	const [document, setDocument] = useState<ParsedDocument | null>(null)
 	const [progress, setProgress] = useState<ParseProgress | null>(null)
 	const [error, setError] = useState<string | null>(null)
+	// 手写体配置状态
+	const [handwritingConfig, setHandwritingConfig] = useState<HandwritingConfig>(defaultHandwritingConfig)
 
 	const fileMeta = useMemo<FileMeta | null>(() => {
 		if (!selectedFile) {
@@ -87,10 +93,18 @@ const App = () => {
 					)}
 
 					{error && <div className='error'>{error}</div>}
+
+					{/* 手写体设置面板 */}
+					{document && (
+						<HandwritingSettings
+							config={handwritingConfig}
+							onChange={setHandwritingConfig}
+						/>
+					)}
 				</section>
 
 				<section className='panel panel-right'>
-					<DocumentRenderer document={document} />
+					<DocumentRenderer document={document} handwritingConfig={handwritingConfig} />
 				</section>
 			</main>
 		</div>
